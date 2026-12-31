@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useFullscreen, useMediaQuery } from '@vueuse/core'
 import { useDiceStorage } from '@/composables/useDiceStorage'
 import { useDiceBox } from '@/composables/useDiceBox'
 import { useDiceSounds } from '@/composables/useDiceSounds'
@@ -17,6 +18,20 @@ const physicsVisible = ref(false)
 const celebrating = ref(false)
 const sparks = ref<Spark[]>([])
 let celebrationTimer: ReturnType<typeof setTimeout> | null = null
+
+const { isSupported: canFullscreen, isFullscreen, toggle: toggleFullscreen } = useFullscreen()
+const isTouch = useMediaQuery('(pointer: coarse)')
+// Launched from the Home Screen, so there is no URL bar to hide.
+const isInstalled = useMediaQuery('(display-mode: standalone), (display-mode: fullscreen)')
+// Some browsers also report display-mode: fullscreen after the button, which must stay to exit.
+const showFullscreen = computed(() => isTouch.value && (isFullscreen.value || !isInstalled.value))
+const installHint = ref(false)
+
+// iPhone has no fullscreen API for web pages. Add to Home Screen is the only way there.
+function onFullscreen() {
+  if (canFullscreen.value) toggleFullscreen()
+  else installHint.value = !installHint.value
+}
 
 const notationPreview = computed(() => {
   if (!diceTray.value?.length) return 'Tap a die to set it on the tray'
@@ -112,7 +127,15 @@ async function rollTray() {
 
 <template>
   <section class="dice-tray" aria-label="Dice roller">
-    <p class="notation">{{ notationPreview }}</p>
+    <header class="tray-header">
+      <p class="notation">{{ notationPreview }}</p>
+      <button v-if="showFullscreen" type="button" class="text-action" @click="onFullscreen">
+        {{ isFullscreen ? 'Exit full screen' : 'Full screen' }}
+      </button>
+    </header>
+    <p v-if="showFullscreen && installHint" class="install-hint" role="status">
+      To hide the address bar, tap Share, then Add to Home Screen, and open Dice Tray from there.
+    </p>
 
     <div class="die-picker">
       <button
