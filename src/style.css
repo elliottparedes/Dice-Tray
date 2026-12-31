@@ -68,8 +68,27 @@ button {
   overflow: hidden;
 }
 
+.tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.tray-header .text-action {
+  flex: none;
+  padding-block: 0;
+}
+
+.install-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
 .notation {
-  margin: 0 0 0.65rem;
+  min-width: 0;
+  margin: 0;
   color: var(--ink-dim);
   font-weight: 500;
   white-space: nowrap;

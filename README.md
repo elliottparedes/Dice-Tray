@@ -8,6 +8,10 @@ Throw a single d20 and land on 20, and you get fireworks and a trumpet. A natura
 
 The dice you picked stay in this browser. Rolls are not sent anywhere.
 
+## Full screen on a phone
+
+Tap **Full screen** at the top of the tray. iPhone browsers don't allow that, so there use Share, then Add to Home Screen, and open Dice Tray from the icon.
+
 ## Run it
 
 ```bash
